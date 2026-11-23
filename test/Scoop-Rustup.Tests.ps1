@@ -104,6 +104,16 @@ Describe 'New-RustupMxcConfig' -Tag 'Scoop' {
         $c.filesystem.readonlyPaths | Should -Contain "$($rustup.Persist)\rust_cargo"
     }
 
+    It 'passes the MSVC linker environment and roots' {
+        $msvc = [pscustomobject]@{ Vars = [ordered]@{ PATH = 'C:\VS\bin'; LIB = 'C:\VS\lib' }; Roots = @('C:\VS', 'C:\Kits') }
+        $c = New-RustupMxcConfig -Rustup $rustup -CommandLine 'x' -Msvc $msvc
+        $c.process.env | Should -Contain 'LIB=C:\VS\lib'
+        @($c.process.env | Where-Object { $_ -like 'PATH=*' }).Count | Should -Be 1
+        ($c.process.env | Where-Object { $_ -like 'PATH=*' }) | Should -BeLike '*;C:\VS\bin'
+        $c.filesystem.readonlyPaths | Should -Contain 'C:\VS'
+        $c.filesystem.readonlyPaths | Should -Contain 'C:\Kits'
+    }
+
     It 'grants internetClient only with -AllowNetwork' {
         $c = New-RustupMxcConfig -Rustup $rustup -CommandLine 'x' -AllowNetwork
         $c.network.egress.default | Should -Be 'allow'

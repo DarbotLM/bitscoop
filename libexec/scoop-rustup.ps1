@@ -132,7 +132,7 @@ switch ($Command) {
         if (Test-Path -LiteralPath $resolved -PathType Leaf) { $commandArgs[0] = $resolved }
         $commandLine = ($commandArgs | ForEach-Object { '"' + ($_ -replace '(\\*)"', '$1$1\"' -replace '(\\+)$', '$1$1') + '"' }) -join ' '
         $config = New-RustupMxcConfig -Rustup $rustup -CommandLine $commandLine -Toolchain ($opt.T + $opt.toolchain) `
-            -AllowNetwork:($opt.n -or $opt.'allow-network') -ReadWritePath $readWritePaths
+            -AllowNetwork:($opt.n -or $opt.'allow-network') -ReadWritePath $readWritePaths -Msvc (Get-MsvcEnvironment)
         $dryRun = $opt.d -or $opt.'dry-run'
         $wxc = Get-MxcExecutable
         if (!$wxc) {

@@ -121,6 +121,30 @@ function Get-RustupLinkedToolchainDir($Rustup) {
     return $out
 }
 
+function Get-MsvcEnvironment {
+    <# Locates Visual Studio / Build Tools via vswhere and returns the
+       variables vcvars64.bat sets (PATH, LIB, LIBPATH, INCLUDE, ...) plus the
+       install and SDK roots, so the msvc linker works inside MXC. #>
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+    if (!(Test-Path -LiteralPath $vswhere)) { return $null }
+    $install = (& $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | Select-Object -First 1)
+    if (!$install) { return $null }
+    $vcvars = Join-Path $install 'VC\Auxiliary\Build\vcvars64.bat'
+    if (!(Test-Path -LiteralPath $vcvars)) { return $null }
+    $names = 'PATH', 'LIB', 'LIBPATH', 'INCLUDE', 'VCINSTALLDIR', 'VCToolsInstallDir', 'WindowsSdkDir', 'WindowsSDKVersion', 'UniversalCRTSdkDir'
+    $vars = [ordered]@{}
+    foreach ($line in (cmd.exe /d /c "`"$vcvars`" >nul 2>&1 && set")) {
+        $k, $v = $line -split '=', 2
+        if ($names -contains $k) { $vars[$k] = $v.TrimEnd() }
+    }
+    if (!$vars.Contains('LIB')) { return $null }
+    $roots = @($install)
+    foreach ($k in 'WindowsSdkDir', 'UniversalCRTSdkDir') {
+        if ($vars.Contains($k) -and $roots -notcontains $vars[$k].TrimEnd('\')) { $roots += $vars[$k].TrimEnd('\') }
+    }
+    [pscustomobject]@{ Vars = $vars; Roots = $roots }
+}
+
 function New-RustupMxcConfig {
     <# MXC process-container config for running a rustup-managed command.
        Toolchains are read-only; the cargo registry/git caches, the project
@@ -133,16 +157,31 @@ function New-RustupMxcConfig {
         [String] $Toolchain,
         [Switch] $AllowNetwork,
         [String[]] $ReadWritePath = @(),
-        [ValidateRange(0, [int]::MaxValue)] [Int] $TimeoutMs = 0
+        [ValidateRange(0, [int]::MaxValue)] [Int] $TimeoutMs = 0,
+        # MSVC build environment (Get-MsvcEnvironment); $null skips it.
+        $Msvc
     )
+    # MXC grants apply to real directories: resolve junctioned homes first.
+    $Rustup = $Rustup.PSObject.Copy()
+    foreach ($p in 'CargoHome', 'RustupHome') {
+        $item = Get-Item -LiteralPath $Rustup.$p -Force -ErrorAction SilentlyContinue
+        if ($item -and $item.LinkType -and $item.Target) { $Rustup.$p = @($item.Target)[0] }
+    }
     $cargoCaches = @('registry', 'git') | ForEach-Object { Join-Path $Rustup.CargoHome $_ }
+    $path = "$($Rustup.CargoHome)\bin;$env:SystemRoot\System32;$env:SystemRoot"
     $processEnv = @(
         "CARGO_HOME=$($Rustup.CargoHome)"
         "RUSTUP_HOME=$($Rustup.RustupHome)"
-        "PATH=$($Rustup.CargoHome)\bin;$env:SystemRoot\System32;$env:SystemRoot"
         "TEMP=$env:TEMP"
         "TMP=$env:TEMP"
     )
+    if ($Msvc) {
+        foreach ($k in $Msvc.Vars.Keys) {
+            if ($k -eq 'PATH') { $path += ";$($Msvc.Vars[$k])" } else { $processEnv += "$k=$($Msvc.Vars[$k])" }
+        }
+        $linked += @($Msvc.Roots)
+    }
+    $processEnv += "PATH=$path"
     if ($Toolchain) { $processEnv += "RUSTUP_TOOLCHAIN=$Toolchain" }
     # Linked toolchains (darbot-* from rust_cargo) live outside RUSTUP_HOME.
     $linked = @(Get-RustupLinkedToolchainDir $Rustup)
