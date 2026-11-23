@@ -3,6 +3,7 @@
 ### Features
 
 - **scoop-mxc:** Add MXC sandbox execution for installed apps and an MXC executor manifest.
+- **scoop-rustup:** Add rustup, rustup-msvc and rustup-gnu manifests (gnu arm64 host fixed to aarch64) and `scoop rustup` to manage toolchains, components, targets and overrides with the persisted CARGO_HOME/RUSTUP_HOME, install pinned `darbot-<ver>` toolchains from darbotlm/rust_cargo, and run cargo inside an MXC process container.
 
 ## [v0.6.0](https://github.com/ScoopInstaller/Scoop/compare/v0.5.3...v0.6.0) - 2026-09-30
 
