@@ -1,4 +1,4 @@
-# Description: Functions for interacting with the Scoop database cache
+# Description: Functions for interacting with the BitScoop database cache
 
 <#
 .SYNOPSIS
@@ -63,9 +63,9 @@ function Get-SQLite {
 
 <#
 .SYNOPSIS
-    Open Scoop SQLite database.
+    Open BitScoop SQLite database.
 .DESCRIPTION
-    Open Scoop SQLite database connection and create the necessary tables if not exists.
+    Open BitScoop SQLite database connection and create the necessary tables if not exists.
 .INPUTS
     None
 .OUTPUTS
@@ -81,7 +81,7 @@ function Open-ScoopDB {
             }
             Add-Type -Path "$PSScriptRoot\..\supporting\sqlite\System.Data.SQLite.dll"
         } catch {
-            throw "Scoop's Database cache requires the ADO.NET driver:`n`thttp://system.data.sqlite.org/index.html/doc/trunk/www/downloads.wiki"
+            throw "BitScoop's Database cache requires the ADO.NET driver:`n`thttp://system.data.sqlite.org/index.html/doc/trunk/www/downloads.wiki"
         }
     }
     $dbPath = Join-Path $scoopdir 'scoop.db'
@@ -110,9 +110,9 @@ function Open-ScoopDB {
 
 <#
 .SYNOPSIS
-    Set Scoop database item(s).
+    Set BitScoop database item(s).
 .DESCRIPTION
-    Insert or replace item(s) into the Scoop SQLite database.
+    Insert or replace item(s) into the BitScoop SQLite database.
 .PARAMETER InputObject
     System.Object[]
     The database item(s) to insert or replace.
@@ -163,9 +163,9 @@ function Set-ScoopDBItem {
 
 <#
 .SYNOPSIS
-    Set Scoop app database item(s).
+    Set BitScoop app database item(s).
 .DESCRIPTION
-    Insert or replace Scoop app(s) into the database.
+    Insert or replace BitScoop app(s) into the database.
 .PARAMETER Path
     System.String
     The path to the bucket.
@@ -243,9 +243,9 @@ function Set-ScoopDB {
 
 <#
 .SYNOPSIS
-    Find Scoop database item(s).
+    Find BitScoop database item(s).
 .DESCRIPTION
-    Find item(s) from the Scoop SQLite database.
+    Find item(s) from the BitScoop SQLite database.
     The pattern is matched against the name, binaries, and shortcuts columns for apps.
 .PARAMETER Pattern
     System.String
@@ -296,9 +296,9 @@ function Find-ScoopDBItem {
 
 <#
 .SYNOPSIS
-    Get Scoop database item.
+    Get BitScoop database item.
 .DESCRIPTION
-    Get item from the Scoop SQLite database.
+    Get item from the BitScoop SQLite database.
 .PARAMETER Name
     System.String
     The name of the item to get.
@@ -365,7 +365,7 @@ function Get-ScoopDBItem {
 
 <#
 .SYNOPSIS
-    Get the latest row from a set of Scoop database rows.
+    Get the latest row from a set of BitScoop database rows.
 .DESCRIPTION
     Compares the `version` property of each row semantically and returns the
     latest row. Returns `$null` when no rows are provided.
@@ -407,14 +407,14 @@ function Get-LatestScoopDBRow {
 
 <#
 .SYNOPSIS
-    Return the semantically latest row or rows from a Scoop database result set.
+    Return the semantically latest row or rows from a BitScoop database result set.
 .DESCRIPTION
     Clones the schema of `Table` and imports the latest row per group when
     `GroupBy` is supplied, or the single latest row across the whole table when
     it is omitted. Returns an empty cloned table when the source table has no rows.
 .PARAMETER Table
     System.Data.DataTable
-    The source table returned from a Scoop database query.
+    The source table returned from a BitScoop database query.
 .PARAMETER GroupBy
     System.String[]
     Optional column names used to group rows before semantic latest-row selection.
@@ -451,9 +451,9 @@ function Select-LatestScoopDBRow {
 
 <#
 .SYNOPSIS
-    Remove Scoop database item(s).
+    Remove BitScoop database item(s).
 .DESCRIPTION
-    Remove item(s) from the Scoop SQLite database.
+    Remove item(s) from the BitScoop SQLite database.
 .PARAMETER Name
     System.String
     The name of the item to remove.

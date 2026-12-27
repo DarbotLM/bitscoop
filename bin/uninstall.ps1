@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Uninstall ALL scoop applications and scoop itself.
+    Uninstall ALL bitscoop applications and bitscoop itself.
 .PARAMETER global
     Global applications will be uninstalled.
 .PARAMETER purge
@@ -24,9 +24,9 @@ if ($global -and !(is_admin)) {
 }
 
 if ($purge) {
-    warn 'This will uninstall Scoop, all the programs that have been installed with Scoop and all persisted data!'
+    warn 'This will uninstall BitScoop, all the programs that have been installed with BitScoop and all persisted data!'
 } else {
-    warn 'This will uninstall Scoop and all the programs that have been installed with Scoop!'
+    warn 'This will uninstall BitScoop and all the programs that have been installed with BitScoop!'
 }
 $yn = Read-Host 'Are you sure? (yN)'
 if ($yn -notlike 'y*') { exit }
@@ -70,7 +70,7 @@ function rm_dir($dir) {
     }
 }
 
-# Remove all folders (except persist) inside given scoop directory.
+# Remove all folders (except persist) inside given bitscoop directory.
 function keep_onlypersist($directory) {
     Get-ChildItem $directory -Exclude 'persist' | ForEach-Object { rm_dir $_ }
 }
@@ -104,4 +104,4 @@ if (get_config USE_ISOLATED_PATH) {
     Remove-Path -Path ('%' + $scoopPathEnvVar + '%') -Global:$global
 }
 
-success 'Scoop has been uninstalled.'
+success 'BitScoop has been uninstalled.'

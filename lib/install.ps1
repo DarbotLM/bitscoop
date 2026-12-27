@@ -30,7 +30,7 @@ function install_app($app, $architecture, $global, $suggested, $use_cache = $tru
         return
     }
 
-    if ((get_config SHOW_MANIFEST $false) -and ($MyInvocation.ScriptName -notlike '*scoop-update*')) {
+    if ((get_config SHOW_MANIFEST $false) -and ($MyInvocation.ScriptName -notlike '*bitscoop-update*')) {
         Write-Host "Manifest: $app.json"
         $style = get_config CAT_STYLE
         if ($style) {
@@ -128,7 +128,7 @@ function Invoke-Installer {
                 if ($Uninstall) {
                     abort 'Uninstallation aborted.'
                 } else {
-                    abort "Installation aborted. You might need to run 'scoop uninstall $AppName' before trying again."
+                    abort "Installation aborted. You might need to run 'bitscoop uninstall $AppName' before trying again."
                 }
             }
             # Don't remove installer if "keep" flag is set to true
@@ -275,7 +275,7 @@ function unlink_current($versiondir) {
     return $versiondir
 }
 
-# to undo after installers add to path so that scoop manifest can keep track of this instead
+# to undo after installers add to path so that bitscoop manifest can keep track of this instead
 function ensure_install_dir_not_in_path($dir, $global) {
     $path = (Get-EnvVar -Name 'PATH' -Global:$global)
 
@@ -323,7 +323,7 @@ function env_rm_path($manifest, $dir, $global, $arch) {
     $dir = $dir.TrimEnd('\')
     if ($env_add_path) {
         $path = $env_add_path.Where({ $_ }).ForEach({ Join-Path $dir $_ | Get-AbsolutePath }).Where({ is_in_dir $dir $_ })
-        Remove-Path -Path $path -Global:$global # TODO: Remove after forced isolating Scoop path
+        Remove-Path -Path $path -Global:$global # TODO: Remove after forced isolating BitScoop path
         Remove-Path -Path $path -TargetEnvVar $scoopPathEnvVar -Global:$global
     }
 }
@@ -389,10 +389,10 @@ function ensure_none_failed($apps) {
             if (failed $app $global) {
                 if (installed $app $global) {
                     info "Repair previous failed installation of $app."
-                    & "$PSScriptRoot\..\libexec\scoop-reset.ps1" $app @instArgs
+                    & "$PSScriptRoot\..\libexec\bitscoop-reset.ps1" $app @instArgs
                 } else {
                     warn "Purging previous failed installation of $app."
-                    & "$PSScriptRoot\..\libexec\scoop-uninstall.ps1" $app @instArgs
+                    & "$PSScriptRoot\..\libexec\bitscoop-uninstall.ps1" $app @instArgs
                 }
             }
         }
@@ -536,7 +536,7 @@ function test_running_process($app, $global) {
 
     if ($running_processes) {
         if (get_config IGNORE_RUNNING_PROCESSES) {
-            warn "The following instances of `"$app`" are still running. Scoop is configured to ignore this condition."
+            warn "The following instances of `"$app`" are still running. BitScoop is configured to ignore this condition."
             Write-Host $running_processes
             return $false
         } else {

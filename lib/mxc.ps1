@@ -1,4 +1,7 @@
 function Get-MxcExecutable {
+    if ($env:BITSCOOP_MXC_EXEC -and (Test-Path -LiteralPath $env:BITSCOOP_MXC_EXEC -PathType Leaf)) {
+        return (Convert-Path -LiteralPath $env:BITSCOOP_MXC_EXEC)
+    }
     if ($env:SCOOP_MXC_EXEC -and (Test-Path -LiteralPath $env:SCOOP_MXC_EXEC -PathType Leaf)) {
         return (Convert-Path -LiteralPath $env:SCOOP_MXC_EXEC)
     }
@@ -36,7 +39,7 @@ function New-MxcConfig {
 
     $config = [ordered]@{
         version = '1.0.0'
-        containerId = "scoop-$App"
+        containerId = "bitscoop-$App"
         containment = 'processcontainer'
         process = [ordered]@{ commandLine = $CommandLine }
         filesystem = [ordered]@{

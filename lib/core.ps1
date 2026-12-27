@@ -181,7 +181,7 @@ function Complete-ConfigChange {
         . "$PSScriptRoot\..\lib\system.ps1"
 
         if ($Value -eq $false -or $Value -eq '') {
-            info 'Turn off Scoop isolated path... This may take a while, please wait.'
+            info 'Turn off BitScoop isolated path... This may take a while, please wait.'
             $movedPath = Get-EnvVar -Name $currPathEnvVar
             if ($movedPath) {
                 Add-Path -Path $movedPath -Quiet
@@ -202,7 +202,7 @@ function Complete-ConfigChange {
             } else {
                 $Value.ToUpperInvariant()
             }
-            info "Turn on Scoop isolated path ('$newPathEnvVar')... This may take a while, please wait."
+            info "Turn on BitScoop isolated path ('$newPathEnvVar')... This may take a while, please wait."
             $movedPath = Remove-Path -Path "$scoopdir\apps\*" -TargetEnvVar $currPathEnvVar -Quiet -PassThru
             if ($movedPath) {
                 Add-Path -Path $movedPath -TargetEnvVar $newPathEnvVar -Quiet
@@ -371,7 +371,7 @@ function appdir($app, $global) { "$(appsdir $global)\$app" }
 function versiondir($app, $version, $global) { "$(appdir $app $global)\$version" }
 
 function currentdir($app, $global) {
-    if ((get_config NO_JUNCTION) -and ($app -ne 'scoop')) {
+    if ((get_config NO_JUNCTION) -and ($app -ne 'bitscoop')) {
         if (!(Get-Command 'Select-CurrentVersion' -ErrorAction SilentlyContinue)) {
             . "$PSScriptRoot\versions.ps1"
         }
@@ -389,7 +389,7 @@ function cache_path($app, $version, $url) {
     $underscoredUrl = $url -replace '[^\w\.\-]+', '_'
     $filePath = Join-Path $cachedir "$app#$version#$underscoredUrl"
 
-    # NOTE: Scoop cache files migration. Remove this 6 months after the feature ships.
+    # NOTE: BitScoop cache files migration. Remove this 6 months after the feature ships.
     if (Test-Path $filePath) {
         return $filePath
     }
@@ -417,7 +417,7 @@ function installed($app, [Nullable[bool]]$global) {
 function installed_apps($global) {
     $dir = appsdir $global
     if (Test-Path $dir) {
-        Get-ChildItem $dir | Where-Object { $_.psiscontainer -and $_.name -ne 'scoop' } | ForEach-Object { $_.name }
+        Get-ChildItem $dir | Where-Object { $_.psiscontainer -and $_.name -ne 'bitscoop' } | ForEach-Object { $_.name }
     }
 }
 
@@ -536,8 +536,8 @@ function Get-CommandPath {
         } catch {
             return $null
         }
-        $commandPath = if ($comm.Path -like "$userShims\scoop-*.ps1") {
-            # Scoop aliases
+        $commandPath = if ($comm.Path -like "$userShims\bitscoop-*.ps1") {
+            # BitScoop aliases
             $comm.Source
         } elseif ($comm.Path -like "$userShims*" -or $comm.Path -like "$globalShims*") {
             Get-ShimTarget ($comm.Path -replace '\.exe$', '.shim')
@@ -675,6 +675,9 @@ function friendly_path($path) {
 # Returns the relative path from $from to $to, or $to unchanged when
 # $to is not under $from.
 function Get-RelativePath($from, $to) {
+    $fromRoot = [IO.Path]::GetPathRoot($from)
+    $toRoot = [IO.Path]::GetPathRoot($to)
+    if ($fromRoot -and $toRoot -and $fromRoot -ine $toRoot) { return $to }
     if (-not (is_in_dir $from $to)) {
         return $to
     }
@@ -1120,10 +1123,10 @@ function shim($path, $global, $name, $arg) {
 function get_shim_path() {
     $shim_version = get_config SHIM 'kiennq'
     $shim_path = switch ($shim_version) {
-        'scoopcs' { "$(versiondir 'scoop' 'current')\supporting\shims\scoopcs\shim.exe" }
-        '71' { "$(versiondir 'scoop' 'current')\supporting\shims\71\shim.exe" }
-        'kiennq' { "$(versiondir 'scoop' 'current')\supporting\shims\kiennq\shim.exe" }
-        'default' { "$(versiondir 'scoop' 'current')\supporting\shims\scoopcs\shim.exe" }
+        'scoopcs' { "$PSScriptRoot\..\supporting\shims\scoopcs\shim.exe" }
+        '71' { "$PSScriptRoot\..\supporting\shims\71\shim.exe" }
+        'kiennq' { "$PSScriptRoot\..\supporting\shims\kiennq\shim.exe" }
+        'default' { "$PSScriptRoot\..\supporting\shims\scoopcs\shim.exe" }
         default { warn "Unknown shim version: '$shim_version'" }
     }
     return $shim_path
@@ -1175,7 +1178,7 @@ function Confirm-InstallationStatus {
         $Global
     )
     $Installed = @()
-    $Apps | Select-Object -Unique | Where-Object { $_ -ne 'scoop' } | ForEach-Object {
+    $Apps | Select-Object -Unique | Where-Object { $_ -ne 'bitscoop' } | ForEach-Object {
         $App, $null, $null = parse_app $_
         if ($Global) {
             if (Test-Path (appdir $App $true)) {
@@ -1268,16 +1271,16 @@ function Test-ScoopCoreOnHold() {
     $parsed_date = New-Object -TypeName DateTime
     if ([System.DateTime]::TryParse($hold_update_until, $null, [System.Globalization.DateTimeStyles]::AssumeLocal, [ref]$parsed_date)) {
         if ((New-TimeSpan $parsed_date).TotalSeconds -lt 0) {
-            warn "Skipping self-update of Scoop Core until $($parsed_date.ToLocalTime())..."
-            warn "If you want to update Scoop Core immediately, use 'scoop unhold scoop; scoop update'."
+            warn "Skipping self-update of BitScoop Core until $($parsed_date.ToLocalTime())..."
+            warn "If you want to update BitScoop Core immediately, use 'bitscoop unhold bitscoop; bitscoop update'."
             return $true
         } else {
-            warn 'Self-update of Scoop Core is enabled again!'
+            warn 'Self-update of BitScoop Core is enabled again!'
         }
     } else {
         error "'hold_update_until' has been set in the wrong format and was removed."
-        error 'If you want to disable self-update of Scoop Core for a moment,'
-        error "use 'scoop hold scoop' or 'scoop config hold_update_until <YYYY-MM-DD>/<YYYY/MM/DD>'."
+        error 'If you want to disable self-update of BitScoop Core for a moment,'
+        error "use 'bitscoop hold bitscoop' or 'bitscoop config hold_update_until <YYYY-MM-DD>/<YYYY/MM/DD>'."
     }
     set_config HOLD_UPDATE_UNTIL $null | Out-Null
     return $false
@@ -1343,16 +1346,17 @@ function Out-UTF8File {
 #       for all communication with api.github.com
 Optimize-SecurityProtocol
 
-# Load Scoop config
-$configHome = $env:XDG_CONFIG_HOME, "$env:USERPROFILE\.config" | Select-Object -First 1
-$configFile = "$configHome\scoop\config.json"
-# Check if it's the expected install path for scoop: <root>/apps/scoop/current
+# Load BitScoop config
+$configHome = $env:XDG_CONFIG_HOME, "$env:USERPROFILE\.config" | Where-Object { $_ } | Select-Object -First 1
+$configFile = "$configHome\bitscoop\config.json"
+# Check if it's the expected install path for bitscoop: <root>/apps/bitscoop/current
 $coreRoot = Split-Path $PSScriptRoot
-$pathExpected = ($coreRoot -replace '\\', '/') -like '*apps/scoop/current*'
+$pathExpected = ($coreRoot -replace '\\', '/') -match '/apps/bitscoop/[^/]+$'
+$installedRoot = $null
 if ($pathExpected) {
     # Portable config is located in root directory:
-    #    .\current\scoop\apps\<root>\config.json  <- a reversed path
-    # Imagine `<root>/apps/scoop/current/` in a reversed format,
+    #    .\current\bitscoop\apps\<root>\config.json  <- a reversed path
+    # Imagine `<root>/apps/bitscoop/current/` in a reversed format,
     # and the directory tree:
     #
     # ```
@@ -1364,27 +1368,28 @@ if ($pathExpected) {
     # ├─shims
     # ├─config.json
     # ```
-    $configPortablePath = Get-AbsolutePath "$coreRoot\..\..\..\config.json"
+    $installedRoot = Get-AbsolutePath "$coreRoot\..\..\.."
+    $configPortablePath = Join-Path $installedRoot 'config.json'
     if (Test-Path $configPortablePath) {
         $configFile = $configPortablePath
     }
 }
 $scoopConfig = load_cfg $configFile
 
-# Scoop root directory
-$scoopdir = $env:SCOOP, (get_config ROOT_PATH), "$PSScriptRoot\..\..\..\..", "$([System.Environment]::GetFolderPath('UserProfile'))\scoop" | Where-Object { $_ } | Select-Object -First 1 | Get-AbsolutePath
+# BitScoop root directory
+$scoopdir = $env:BITSCOOP, $env:SCOOP, (get_config ROOT_PATH), $installedRoot, "$([System.Environment]::GetFolderPath('UserProfile'))\bitscoop" | Where-Object { $_ } | Select-Object -First 1 | Get-AbsolutePath
 
-# Scoop global apps directory
-$globaldir = $env:SCOOP_GLOBAL, (get_config GLOBAL_PATH), "$([System.Environment]::GetFolderPath('CommonApplicationData'))\scoop" | Where-Object { $_ } | Select-Object -First 1 | Get-AbsolutePath
+# BitScoop global apps directory
+$globaldir = $env:BITSCOOP_GLOBAL, $env:SCOOP_GLOBAL, (get_config GLOBAL_PATH), "$([System.Environment]::GetFolderPath('CommonApplicationData'))\bitscoop" | Where-Object { $_ } | Select-Object -First 1 | Get-AbsolutePath
 
-# Scoop cache directory
+# BitScoop cache directory
 # Note: Setting the SCOOP_CACHE environment variable to use a shared directory
 #       is experimental and untested. There may be concurrency issues when
 #       multiple users write and access cached files at the same time.
 #       Use at your own risk.
-$cachedir = $env:SCOOP_CACHE, (get_config CACHE_PATH), "$scoopdir\cache" | Where-Object { $_ } | Select-Object -First 1 | Get-AbsolutePath
+$cachedir = $env:BITSCOOP_CACHE, $env:SCOOP_CACHE, (get_config CACHE_PATH), "$scoopdir\cache" | Where-Object { $_ } | Select-Object -First 1 | Get-AbsolutePath
 
-# Scoop apps' PATH Environment Variable
+# BitScoop apps' PATH Environment Variable
 $scoopPathEnvVar = switch (get_config USE_ISOLATED_PATH) {
     { $_ -is [string] } { $_.ToUpperInvariant() }
     $true { 'SCOOP_PATH' }

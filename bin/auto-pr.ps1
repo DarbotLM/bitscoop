@@ -97,8 +97,8 @@ if ($IsLinux -or $IsMacOS) {
         exit 1
     }
 } else {
-    if (!(scoop which hub)) {
-        Write-Host "Please install hub 'scoop install hub'" -ForegroundColor Yellow
+    if (!(bitscoop which hub)) {
+        Write-Host "Please install hub 'bitscoop install hub'" -ForegroundColor Yellow
         exit 1
     }
 }

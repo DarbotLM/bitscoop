@@ -17,7 +17,7 @@ function check_windows_defender($global) {
                     info "Windows Defender may slow down or disrupt installs with realtime scanning."
                     Write-Host "  Consider running:"
                     Write-Host "    sudo Add-MpPreference -ExclusionPath '$installPath'"
-                    Write-Host "  (Requires 'sudo' command. Run 'scoop install sudo' if you don't have it.)"
+                    Write-Host "  (Requires 'sudo' command. Run 'bitscoop install sudo' if you don't have it.)"
                     return $false
                 }
             }
@@ -29,7 +29,7 @@ function check_windows_defender($global) {
 function check_main_bucket {
     if ((Get-LocalBucket) -notcontains 'main') {
         warn 'Main bucket is not added.'
-        Write-Host "  run 'scoop bucket add main'"
+        Write-Host "  run 'bitscoop bucket add main'"
 
         return $false
     }
@@ -47,7 +47,7 @@ function check_long_paths {
         warn 'LongPaths support is not enabled.'
         Write-Host "  You can enable it by running:"
         Write-Host "    sudo Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' -Name 'LongPathsEnabled' -Value 1"
-        Write-Host "  (Requires 'sudo' command. Run 'scoop install sudo' if you don't have it.)"
+        Write-Host "  (Requires 'sudo' command. Run 'bitscoop install sudo' if you don't have it.)"
         return $false
     }
 

@@ -3,8 +3,8 @@
 ## Functions for commands
 
 function command_files {
-    (Get-ChildItem "$PSScriptRoot\..\libexec") + (Get-ChildItem "$scoopdir\shims") |
-    Where-Object 'scoop-.*?\.ps1$' -Property Name -Match
+    @(Get-ChildItem "$PSScriptRoot\..\libexec") + @(Get-ChildItem "$scoopdir\shims" -ErrorAction SilentlyContinue) |
+    Where-Object 'bitscoop-.*?\.ps1$' -Property Name -Match
 }
 
 function commands {
@@ -12,16 +12,16 @@ function commands {
 }
 
 function command_name($filename) {
-    $filename.name | Select-String 'scoop-(.*?)\.ps1$' | ForEach-Object { $_.matches[0].groups[1].value }
+    $filename.name | Select-String 'bitscoop-(.*?)\.ps1$' | ForEach-Object { $_.matches[0].groups[1].value }
 }
 
 function command_path($cmd) {
-    $cmd_path = "$PSScriptRoot\..\libexec\scoop-$cmd.ps1"
+    $cmd_path = "$PSScriptRoot\..\libexec\bitscoop-$cmd.ps1"
 
     # built in commands
     if (!(Test-Path $cmd_path)) {
         # get path from shim
-        $shim_path = "$scoopdir\shims\scoop-$cmd.ps1"
+        $shim_path = "$scoopdir\shims\bitscoop-$cmd.ps1"
         $line = ((Get-Content $shim_path) | Where-Object { $_.startswith('$path') })
         if ($line) {
             Invoke-Command ([scriptblock]::Create($line)) -NoNewScope
@@ -54,7 +54,7 @@ function add_alias {
         abort "Alias '$name' already exists."
     }
 
-    $alias_script_name = "scoop-$name"
+    $alias_script_name = "bitscoop-$name"
     $shimdir = shimdir $false
     if (Test-Path "$shimdir\$alias_script_name.ps1") {
         abort "File '$alias_script_name.ps1' already exists in shims directory."
@@ -86,8 +86,8 @@ function rm_alias {
     }
 
     info "Removing alias '$name'..."
-    if (Test-Path "$(shimdir $false)\scoop-$name.ps1") {
-        Remove-Item "$(shimdir $false)\scoop-$name.ps1"
+    if (Test-Path "$(shimdir $false)\bitscoop-$name.ps1") {
+        Remove-Item "$(shimdir $false)\bitscoop-$name.ps1"
     }
     $aliases.PSObject.Properties.Remove($name)
     set_config ALIAS $aliases | Out-Null
@@ -101,7 +101,7 @@ function list_aliases {
     $aliases = get_config ALIAS ([PSCustomObject]@{})
     $alias_info = $aliases.PSObject.Properties.Name | Where-Object { $_ } | ForEach-Object {
         # Mark the alias as <BROKEN>, if the alias script file does NOT exist.
-        if (!(Test-Path "$(shimdir $false)\scoop-$_.ps1")) {
+        if (!(Test-Path "$(shimdir $false)\bitscoop-$_.ps1")) {
             [PSCustomObject]@{
                 Name    = $_
                 Command = '<BROKEN>'

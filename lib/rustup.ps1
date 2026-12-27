@@ -1,4 +1,4 @@
-# rustup integration: locate a Scoop-managed rustup (rustup / rustup-msvc /
+# rustup integration: locate a BitScoop-managed rustup (rustup / rustup-msvc /
 # rustup-gnu), run it with the app's persisted CARGO_HOME/RUSTUP_HOME, install
 # pinned darbot toolchains from darbotlm/rust_cargo, and build MXC sandbox
 # configs for cargo/rustc.
@@ -45,14 +45,13 @@ function Invoke-Rustup {
     )
     $exe = if ($Proxy -eq 'rustup') { $Rustup.Rustup } else { Join-Path $Rustup.CargoHome "bin\$Proxy.exe" }
     if (!(Test-Path -LiteralPath $exe -PathType Leaf)) {
-        abort "'$Proxy' not found at '$exe'. Reinstall with 'scoop install $($Rustup.App)'."
+        abort "'$Proxy' not found at '$exe'. Reinstall with 'bitscoop install $($Rustup.App)'."
     }
     $saved = @{}
     $envVars = Get-RustupEnvironment $Rustup
     foreach ($k in $envVars.Keys) { $saved[$k] = [Environment]::GetEnvironmentVariable($k, 'Process'); [Environment]::SetEnvironmentVariable($k, $envVars[$k], 'Process') }
     try {
         & $exe @Arguments
-        return $LASTEXITCODE
     } finally {
         foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k], 'Process') }
     }
@@ -61,12 +60,12 @@ function Invoke-Rustup {
 function Test-DarbotToolchainName([String] $Toolchain) { $Toolchain -match '^darbot-\d+\.\d+\.\d+$' }
 
 function Get-RustCargoScripts {
-    <# Downloads the darbotlm/rust_cargo installer scripts into Scoop's cache
+    <# Downloads the darbotlm/rust_cargo installer scripts into BitScoop's cache
        and returns the directory. #>
     param([String] $Repo = 'darbotlm/rust_cargo', [String] $Ref = 'main')
     $dir = Join-Path $cachedir "rust_cargo-$Ref"
     ensure $dir | Out-Null
-    $headers = @{ 'User-Agent' = 'Scoop/1.0 (+http://scoop.sh/)'; Accept = 'application/vnd.github.raw' }
+    $headers = @{ 'User-Agent' = 'BitScoop/1.0 (+http://scoop.sh/)'; Accept = 'application/vnd.github.raw' }
     $token = Get-GitHubToken
     if ($token) { $headers.Authorization = "Bearer $token" }
     foreach ($f in 'RustCargo.Common.ps1', 'Install-RustCargoToolchain.ps1') {
@@ -175,6 +174,8 @@ function New-RustupMxcConfig {
         "TEMP=$env:TEMP"
         "TMP=$env:TEMP"
     )
+    # Linked toolchains (darbot-* from rust_cargo) live outside RUSTUP_HOME.
+    $linked = @(Get-RustupLinkedToolchainDir $Rustup)
     if ($Msvc) {
         foreach ($k in $Msvc.Vars.Keys) {
             if ($k -eq 'PATH') { $path += ";$($Msvc.Vars[$k])" } else { $processEnv += "$k=$($Msvc.Vars[$k])" }
@@ -183,11 +184,9 @@ function New-RustupMxcConfig {
     }
     $processEnv += "PATH=$path"
     if ($Toolchain) { $processEnv += "RUSTUP_TOOLCHAIN=$Toolchain" }
-    # Linked toolchains (darbot-* from rust_cargo) live outside RUSTUP_HOME.
-    $linked = @(Get-RustupLinkedToolchainDir $Rustup)
     $config = [ordered]@{
         version     = '1.0.0'
-        containerId = 'scoop-rustup'
+        containerId = 'bitscoop-rustup'
         containment = 'processcontainer'
         process     = [ordered]@{
             commandLine       = $CommandLine

@@ -1,9 +1,16 @@
-## [Unreleased]
+## [v0.8.0](https://github.com/DarbotLM/bitscoop/compare/v0.7.0...v0.8.0) - 2026-11-25
+
+- Bundle Microsoft's native Windows x64 TypeScript 7.0.2 compiler, standard library declarations and notices. Use `bitscoop tsc` to check and compile a project.
+
+## [v0.7.0](https://github.com/DarbotLM/bitscoop/compare/v0.6.0...v0.7.0) - 2026-11-25
+
+- Rename the package manager and its command suite to BitScoop.
+- Bundle Astral uv 0.13.9 for native Windows x64 project, package, interpreter and tool management through `bitscoop uv` and `bitscoop uvx`.
 
 ### Features
 
-- **scoop-mxc:** Add MXC sandbox execution for installed apps and an MXC executor manifest.
-- **scoop-rustup:** Add rustup, rustup-msvc and rustup-gnu manifests (gnu arm64 host fixed to aarch64) and `scoop rustup` to manage toolchains, components, targets and overrides with the persisted CARGO_HOME/RUSTUP_HOME, install pinned `darbot-<ver>` toolchains from darbotlm/rust_cargo, and run cargo inside an MXC process container.
+- **bitscoop-mxc:** Add MXC sandbox execution for installed apps and an MXC executor manifest.
+- **bitscoop-rustup:** Add rustup, rustup-msvc and rustup-gnu manifests (gnu arm64 host fixed to aarch64) and `bitscoop rustup` to manage toolchains, components, targets and overrides with the persisted CARGO_HOME/RUSTUP_HOME, install pinned `darbot-<ver>` toolchains from darbotlm/rust_cargo, and run cargo inside an MXC process container.
 
 ## [v0.6.0](https://github.com/ScoopInstaller/Scoop/compare/v0.5.3...v0.6.0) - 2026-09-30
 
