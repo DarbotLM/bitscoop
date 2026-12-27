@@ -19,6 +19,10 @@ function Find-BucketDirectory {
     if (($null -eq $Name) -or ($Name -eq '')) {
         $Name = 'main'
     }
+    if ($Name -eq 'bitscoop' -and (Test-Path "$PSScriptRoot\..\bin\bitscoop.exe")) {
+        if ($Root) { return (Split-Path $PSScriptRoot -Parent) }
+        return (Join-Path (Split-Path $PSScriptRoot -Parent) 'bucket')
+    }
     $bucket = "$bucketsdir\$Name"
 
     if ((Test-Path "$bucket\bucket") -and !$Root) {
@@ -58,7 +62,11 @@ function Get-LocalBucket {
     .SYNOPSIS
         List all local buckets.
     #>
-    $bucketNames = [System.Collections.Generic.List[String]](Get-ChildItem -Path $bucketsdir -Directory).Name
+    $bucketNames = [System.Collections.Generic.List[String]](Get-ChildItem -Path $bucketsdir -Directory -ErrorAction SilentlyContinue).Name
+    if (Test-Path "$PSScriptRoot\..\bin\bitscoop.exe") {
+        if ($null -eq $bucketNames) { $bucketNames = New-Object 'System.Collections.Generic.List[string]' }
+        if (!$bucketNames.Contains('bitscoop')) { $bucketNames.Add('bitscoop') }
+    }
     if ($null -eq $bucketNames) {
         return @() # Return a zero-length list instead of $null.
     } else {
@@ -122,13 +130,13 @@ function list_buckets {
 
 function add_bucket($name, $repo) {
     if (!(Test-GitAvailable)) {
-        error "Git is required for buckets. Run 'scoop install git' and try again."
+        error "Git is required for buckets. Run 'bitscoop install git' and try again."
         return 1
     }
 
     $dir = Find-BucketDirectory $name -Root
     if (Test-Path $dir) {
-        warn "The '$name' bucket already exists. To add this bucket again, first remove it by running 'scoop bucket rm $name'."
+        warn "The '$name' bucket already exists. To add this bucket again, first remove it by running 'bitscoop bucket rm $name'."
         return 2
     }
 
@@ -170,6 +178,10 @@ function add_bucket($name, $repo) {
 }
 
 function rm_bucket($name) {
+    if ($name -eq 'bitscoop' -and (Test-Path "$PSScriptRoot\..\bin\bitscoop.exe")) {
+        error 'The bitscoop bucket is installed with the release archive.'
+        return 1
+    }
     $dir = Find-BucketDirectory $name -Root
     if (!(Test-Path $dir)) {
         error "'$name' bucket not found."

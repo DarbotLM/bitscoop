@@ -28,3 +28,8 @@ jobs:
           shell: ${{ matrix.shell }}
       - name: Run tests
         run: ./test/bin/test.ps1
+      - name: Test installed Windows x64 bundle
+        if: matrix.shell == 'pwsh'
+        run: |
+          ./scripts/toolbox.ps1 Build
+          ./scripts/toolbox.ps1 Test

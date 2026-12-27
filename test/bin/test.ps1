@@ -37,7 +37,7 @@ if ($env:CI -eq $true) {
         if (!$changedScripts) {
             Write-Warning "Skipping tests and code linting for PowerShell scripts because they didn't change"
             $excludes += 'Linter'
-            $excludes += 'Scoop'
+            $excludes += 'BitScoop'
         }
 
         if (!($changedScripts -like '*decompress.ps1') -and !($changedScripts -like '*Decompress.Tests.ps1')) {

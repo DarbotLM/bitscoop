@@ -6,7 +6,25 @@ on:
       - 'v*'
 
 jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Build and verify Windows x64 release
+        shell: pwsh
+        run: |
+          if ("v$((Get-Content VERSION -Raw).Trim())" -ne $env:GITHUB_REF_NAME) { throw 'Tag and VERSION must match.' }
+          ./scripts/toolbox.ps1 Build
+          ./scripts/toolbox.ps1 Test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bitscoop-release
+          path: dist/BitScoop-*
+          if-no-files-found: error
   release:
+    needs: build
     name: Release
     permissions:
       contents: write
@@ -64,9 +82,14 @@ jobs:
           }
 
           Set-Content -Path body.md -Value $body -Encoding utf8NoBOM
+      - uses: actions/download-artifact@v4
+        with:
+          name: bitscoop-release
+          path: dist
       - name: Release
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           name: Version ${{ github.ref_name }}
           body_path: body.md
-          fail_on_unmatched_files: false
+          files: dist/BitScoop-*
+          fail_on_unmatched_files: true

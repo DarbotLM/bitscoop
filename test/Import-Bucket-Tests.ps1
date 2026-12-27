@@ -5,7 +5,7 @@ param(
     [String] $BucketPath = $MyInvocation.PSScriptRoot
 )
 
-. "$PSScriptRoot\Scoop-00File.Tests.ps1" -TestPath $BucketPath
+. "$PSScriptRoot\BitScoop-00File.Tests.ps1" -TestPath $BucketPath
 
 Describe 'Manifest validates against the schema' {
     BeforeDiscovery {

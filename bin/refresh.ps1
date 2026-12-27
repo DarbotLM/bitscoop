@@ -2,7 +2,7 @@
 . "$PSScriptRoot\..\lib\core.ps1"
 
 $src = "$PSScriptRoot\.."
-$dest = ensure (versiondir 'scoop' 'current')
+$dest = ensure (versiondir 'bitscoop' 'current')
 
 # make sure not running from the installed directory
 if("$src" -eq "$dest") { abort "$(strip_ext $myinvocation.mycommand.name) is for development only" }
@@ -13,6 +13,6 @@ $output = robocopy $src $dest /mir /njh /njs /nfl /ndl /xd .git tmp /xf .DS_Stor
 $output | Where-Object { $_ -ne "" }
 
 Write-Output 'creating shim...'
-shim "$dest\bin\scoop.ps1" $false
+shim "$dest\bin\bitscoop.ps1" $false
 
-success 'scoop was refreshed!'
+success 'bitscoop was refreshed!'
